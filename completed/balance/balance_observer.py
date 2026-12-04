@@ -9,13 +9,22 @@ class IBalanceObserver:
 class PrintObserver(IBalanceObserver):
     def update(self, balance, transaction):
         """Print balance update message."""
-        pass
+        print(
+            f"Balance updated: {balance} "
+            f"(transaction: {transaction.category}, amount: {transaction.amount})"
+        )
 
 
 class LowBalanceAlertObserver(IBalanceObserver):
-    def __init__(self, threshold):
+    def __init__(self, threshold=100):
         self.threshold = threshold
+        self.alert_triggered = False
 
     def update(self, balance, transaction):
         """Alert if balance drops below threshold."""
-        pass
+        self.alert_triggered = balance < self.threshold
+        if self.alert_triggered:
+            print(
+                f"Low balance alert: {balance} is below the threshold "
+                f"of {self.threshold}."
+            )

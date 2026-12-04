@@ -16,6 +16,7 @@ class TestBalance(unittest.TestCase):
         balance1 = Balance.get_instance()
         balance2 = Balance.get_instance()
         self.assertIs(balance1, balance2)
+        self.assertIs(balance1, Balance())
 
     def test_add_income(self):
         self.balance.add_income(100)
@@ -41,6 +42,23 @@ class TestBalance(unittest.TestCase):
         t = Transaction(100, FakeCategory())
         with self.assertRaises(ValueError):
             self.balance.apply_transaction(t)
+
+    def test_apply_transaction_notifies_observer(self):
+        class RecordingObserver:
+            def __init__(self):
+                self.updates = []
+
+            def update(self, balance, transaction):
+                self.updates.append((balance, transaction))
+
+        observer = RecordingObserver()
+        self.balance.register_observer(observer)
+        transaction = Transaction(25, TransactionCategory.INCOME)
+
+        self.balance.apply_transaction(transaction)
+
+        self.assertEqual(observer.updates, [(25, transaction)])
+        self.balance.unregister_observer(observer)
 
     def test_reset(self):
         self.balance.add_income(100)

@@ -6,19 +6,22 @@ from transaction.transaction import Transaction
 from transaction.transaction_category import TransactionCategory
 from transaction.transaction_adapter import TransactionAdapter
 from transaction.external_income_transaction import ExternalFreelanceIncome
+from transaction.transaction_factory import TransactionFactory
 
 
 def main():
     print("Adding transactions...")
-   
-    # TODO: Create balance and add observers
+    balance = Balance.get_instance()
+    balance.reset()
+    balance.register_observer(LowBalanceAlertObserver(threshold=100))
+    balance.register_observer(PrintObserver())
 
     # Create standard transactions
     transactions = [
-        Transaction(100, TransactionCategory.INCOME),
-        Transaction(50, TransactionCategory.EXPENSE),
-        Transaction(200, TransactionCategory.INCOME),
-        Transaction(75, TransactionCategory.EXPENSE),
+        TransactionFactory.create(100, TransactionCategory.INCOME),
+        TransactionFactory.create(50, TransactionCategory.EXPENSE),
+        TransactionFactory.create(200, TransactionCategory.INCOME),
+        TransactionFactory.create(75, TransactionCategory.EXPENSE),
     ]
 
     # Create an external income transaction (via Adapter pattern)
@@ -28,7 +31,10 @@ def main():
 
     all_transactions = transactions + [adapted_transaction]
 
-    # TODO: Apply all transactions to balance
+    for transaction in all_transactions:
+        balance.apply_transaction(transaction)
+
+    balance.summary()
 
 if __name__ == "__main__":
     main()
