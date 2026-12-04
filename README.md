@@ -35,7 +35,7 @@ python main.py
 Run the unit tests with:
 
 ```text
-python -m unittest discover -s . -p "test_*.py"
+python pytest"
 ```
 
 ## Reflection
