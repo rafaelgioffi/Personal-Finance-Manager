@@ -11,7 +11,8 @@ class PrintObserver(IBalanceObserver):
         """Print balance update message."""
         print(
             f"Balance updated: {balance} "
-            f"(transaction: {transaction.category}, amount: {transaction.amount})"
+            f"(transaction: {transaction.category}, "
+            f"amount: {transaction.amount})"
         )
 
 
